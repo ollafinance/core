@@ -473,6 +473,13 @@ contract OllaCore is
                 if (progress.stakeRemaining != 0) {
                     // slither-disable-next-line incorrect-equality
                     if (stakedAmount == 0) {
+                        // A failed stake is retryable while the manager still has capacity.
+                        // Preserve progress instead of silently completing the cycle and
+                        // consuming the rebalance cooldown.
+                        if (_modules.stakingManager.canStake(progress.stakeRemaining)) {
+                            _rebalanceProgress = progress;
+                            return (rewardsDelta, finalizedAmount, 0, vaultRef.bufferedAssets());
+                        }
                         progress.stakeRemaining = 0;
                         progress.step = IOllaCore.RebalanceStep.Done;
                     } else {

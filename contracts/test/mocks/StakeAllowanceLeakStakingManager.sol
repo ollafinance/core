@@ -22,6 +22,7 @@ contract StakeAllowanceLeakStakingManager is MockAccountingStakingManager {
     //////////////////////////////////////////////////////////////*/
 
     bool public stakeShouldRevert;
+    bool public stakeShouldRunOutOfGas;
     bool public stakePartialMode;
     uint256 public stakePartialAmount;
 
@@ -35,6 +36,12 @@ contract StakeAllowanceLeakStakingManager is MockAccountingStakingManager {
         stakeShouldRevert = shouldRevert_;
     }
 
+    /// @notice Configures `stake()` to exhaust its forwarded gas, reproducing an
+    ///         out-of-gas external call that the caller can catch via EIP-150's reserve.
+    function setStakeShouldRunOutOfGas(bool shouldRunOutOfGas_) external {
+        stakeShouldRunOutOfGas = shouldRunOutOfGas_;
+    }
+
     /// @notice Configures `stake()` to behave like a real partial-stake by pulling
     ///         only `partialAmount` tokens via transferFrom (consuming only that
     ///         portion of the approved allowance) and reporting it as the actual
@@ -46,6 +53,7 @@ contract StakeAllowanceLeakStakingManager is MockAccountingStakingManager {
 
     function clearStakeMode() external {
         stakeShouldRevert = false;
+        stakeShouldRunOutOfGas = false;
         stakePartialMode = false;
         stakePartialAmount = 0;
     }
@@ -56,6 +64,12 @@ contract StakeAllowanceLeakStakingManager is MockAccountingStakingManager {
 
     /// @inheritdoc MockAccountingStakingManager
     function stake(uint256 amount) external override returns (uint256 stakedAmount) {
+        if (stakeShouldRunOutOfGas) {
+            assembly ("memory-safe") {
+                invalid()
+            }
+        }
+
         if (stakeShouldRevert) {
             revert StakeRejected();
         }
