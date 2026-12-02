@@ -69,6 +69,23 @@ The script prints:
 
 `PrintAllSchedulePayloads.s.sol` / `PrintAllExecutePayloads.s.sol` print the whole batch at once.
 
+## Protocol fee change
+
+`PrintNextProtocolFeePayload.s.sol` prints the next Safe payload for a timelocked protocol-fee change.
+It requires both the desired fee and the expected existing treasury split, and refuses to generate a
+payload if the live split differs. It never changes the treasury split implicitly.
+
+For a 25% protocol fee with the existing 50/50 treasury/provider split:
+
+```bash
+ETHEREUM_CHAIN_ID=1 PROTOCOL_FEE_BP=2500 TREASURY_FEE_SPLIT_BP=5000 \
+forge script script/ops/PrintNextProtocolFeePayload.s.sol --rpc-url mainnet
+```
+
+Submit the printed payload to the displayed `target.contractToCall` from the displayed governance
+multisig. Rerun after the schedule transaction and timelock delay to obtain the execute payload, then
+rerun once more after execution to verify that no further action is required.
+
 ## Docs
 
 - [Local chain](./docs/local.md)
