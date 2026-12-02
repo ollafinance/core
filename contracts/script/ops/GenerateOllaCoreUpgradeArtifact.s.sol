@@ -109,6 +109,10 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
         string memory dir = string.concat(vm.projectRoot(), "/upgrade/artifacts");
         vm.createDir(dir, true);
         string memory path = string.concat(dir, "/olla-core-upgrade-", env, ".json");
+        string memory labelsKey = "ollaCoreUpgradeLabels";
+        vm.serializeString(labelsKey, "governance", env);
+        vm.serializeString(labelsKey, "core.proxy", env);
+        string memory labels = vm.serializeString(labelsKey, "candidate.implementation", candidateLabel);
 
         string memory json = string.concat(
             "{\n",
@@ -120,13 +124,9 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
             ",\n",
             "  \"generatedBy\": \"GenerateOllaCoreUpgradeArtifact\",\n",
             "  \"description\": \"OllaCore UUPS governance upgrade calldata (schedule + execute). Empty upgrade call (no initializer/migration).\",\n",
-            "  \"labels\": {\n",
-            "    \"governance\": \"live(mainnet)\",\n",
-            "    \"core.proxy\": \"live(mainnet)\",\n",
-            "    \"candidate.implementation\": \"",
-            candidateLabel,
-            "\"\n",
-            "  },\n",
+            "  \"labels\": ",
+            labels,
+            ",\n",
             "  \"addresses\": {\n",
             "    \"governance\": \"",
             _addressToString(governance),
@@ -154,10 +154,10 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
             "  },\n",
             "  \"upgradeCall\": {\n",
             "    \"target\": \"OllaGovernance (governance timelock self-call)\",\n",
-            "    \"data\": \"",
+            "    \"data\": \"0x",
             _bytesToHex(upgradeData),
             "\",\n",
-            "    \"note\": \"upgradeCore(candidateImplementation, \"\"\": empty upgrade call, no initializer/migration\"\n",
+            "    \"note\": \"Empty upgrade call, no initializer or migration\"\n",
             "  },\n",
             "  \"schedule\": {\n",
             "    \"target\": \"",
@@ -165,7 +165,7 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
             "\",\n",
             "    \"value\": 0,\n",
             "    \"signature\": \"schedule(address,uint256,bytes,bytes32,bytes32,uint256)\",\n",
-            "    \"data\": \"",
+            "    \"data\": \"0x",
             _bytesToHex(schedulePayload),
             "\",\n",
             "    \"decoded\": {\n",
@@ -173,7 +173,7 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
             _addressToString(governance),
             "\",\n",
             "      \"value\": 0,\n",
-            "      \"data\": \"",
+            "      \"data\": \"0x",
             _bytesToHex(upgradeData),
             "\",\n",
             "      \"predecessor\": \"",
@@ -193,7 +193,7 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
             "\",\n",
             "    \"value\": 0,\n",
             "    \"signature\": \"execute(address,uint256,bytes,bytes32,bytes32)\",\n",
-            "    \"data\": \"",
+            "    \"data\": \"0x",
             _bytesToHex(executePayload),
             "\",\n",
             "    \"decoded\": {\n",
@@ -201,7 +201,7 @@ contract GenerateOllaCoreUpgradeArtifact is BaseScript {
             _addressToString(governance),
             "\",\n",
             "      \"value\": 0,\n",
-            "      \"data\": \"",
+            "      \"data\": \"0x",
             _bytesToHex(upgradeData),
             "\",\n",
             "      \"predecessor\": \"",
