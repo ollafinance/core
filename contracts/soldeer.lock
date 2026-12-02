@@ -56,9 +56,9 @@ integrity = "ede37ded73bb7dff1325cdfcc124d83afff3d92e646a9418d79ac0d6a9721b05"
 
 [[dependencies]]
 name = "aztec-contracts"
-version = "5.0.0"
+version = "6.0.0-nightly.20260724"
 git = "https://github.com/AztecProtocol/l1-contracts.git"
-rev = "17750f6168954375279ac2c397a854a63007d3db"
+rev = "ba9e425f99d65b3d422042e49e5490b567d3b4f2"
 
 [[dependencies]]
 name = "forge-std"
