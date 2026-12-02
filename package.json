@@ -39,6 +39,7 @@
     "dev:mock-loop:once": "tsx mock-loop/index.ts --once",
     "dev:mock-loop:until-error": "tsx mock-loop/index.ts --until-error",
     "dev:mock-loop:permissionless": "tsx mock-loop/index.ts --until-error --config ./config-permissionless.ts",
-    "dev:mock-loop:demo": "tsx mock-loop/index.ts --config ./demo-config.ts"
+    "dev:mock-loop:demo": "tsx mock-loop/index.ts --config ./demo-config.ts",
+    "test:storage-layout": "cd contracts && tsx script/check-storage-layout.test.ts"
   }
 }
